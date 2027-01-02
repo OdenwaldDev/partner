@@ -577,6 +577,7 @@ async function avUpdateFenster(id){
    Sichtbarkeit je Punkt: r:'team' (ohne Gäste) · r:'scout' · r:'admin' · ohne r = alle
    ===================================================================== */
 const SV_PATCHES=[
+  {id:'0.99.1320',v:'0.99.1320',datum:'2027-01-02',titel:'Laufen nach einer GPS-Lücke',kurz:'Run Club',punkte:[{t:'Nach einer langen GPS-Nachlieferung wartet der automatische Stopp auf eine neue Standortmessung.'}]},
   {id:'0.99.1319',v:'0.99.1319',datum:'2027-01-02',titel:'Tempo bei GPS-Ausfall',kurz:'Run Club',punkte:[{t:'Bei einer GPS-Warnung wird dein letztes Tempo nicht mehr als aktuell angezeigt. Dein Schnitt bleibt sichtbar.'}]},
   {id:'0.99.1318',v:'0.99.1318',datum:'2027-01-02',titel:'Alle Jahre auswählen',kurz:'Finanzen',punkte:[{t:'Mit „Alle Jahre“ behältst du die gewählten Postenarten. „Standardansicht“ setzt beide Filter zurück.'}]},
   {id:'0.99.1317',v:'0.99.1317',datum:'2027-01-02',titel:'Monate im Detail',kurz:'Finanzen',punkte:[{t:'Die Monatsansicht zeigt Beträge mit Vorzeichen und fasst Datum und Herkunft je Posten zusammen.'}]},

@@ -2103,7 +2103,7 @@ function openSlotPicker(i,depth){
 }
 
 /* ===== App-Modus: installierbar, offline-fest, aktualisiert sich selbst ===== */
-const APP_BUILD='beta-0.99.1319', OUTBOX_KEY='svbcOutbox', APP_HIDE_KEY='svbcInstallHide';
+const APP_BUILD='beta-0.99.1320', OUTBOX_KEY='svbcOutbox', APP_HIDE_KEY='svbcInstallHide';
 let _appPrompt=null, _appNew=null, _obT=null;
 function appStandalone(){ try{ return !!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true; }catch(e){ return false; } }
 function appPlatform(){
@@ -21520,6 +21520,7 @@ async function avUpdateFenster(id){
    Sichtbarkeit je Punkt: r:'team' (ohne Gäste) · r:'scout' · r:'admin' · ohne r = alle
    ===================================================================== */
 const SV_PATCHES=[
+  {id:'0.99.1320',v:'0.99.1320',datum:'2027-01-02',titel:'Laufen nach einer GPS-Lücke',kurz:'Run Club',punkte:[{t:'Nach einer langen GPS-Nachlieferung wartet der automatische Stopp auf eine neue Standortmessung.'}]},
   {id:'0.99.1319',v:'0.99.1319',datum:'2027-01-02',titel:'Tempo bei GPS-Ausfall',kurz:'Run Club',punkte:[{t:'Bei einer GPS-Warnung wird dein letztes Tempo nicht mehr als aktuell angezeigt. Dein Schnitt bleibt sichtbar.'}]},
   {id:'0.99.1318',v:'0.99.1318',datum:'2027-01-02',titel:'Alle Jahre auswählen',kurz:'Finanzen',punkte:[{t:'Mit „Alle Jahre“ behältst du die gewählten Postenarten. „Standardansicht“ setzt beide Filter zurück.'}]},
   {id:'0.99.1317',v:'0.99.1317',datum:'2027-01-02',titel:'Monate im Detail',kurz:'Finanzen',punkte:[{t:'Die Monatsansicht zeigt Beträge mit Vorzeichen und fasst Datum und Herkunft je Posten zusammen.'}]},
@@ -83918,6 +83919,7 @@ const P696Tracker = (() => {
   // Spielrunden (510, Lukas 23.12.2026): keine Pause mehr. phase 'recording' heißt, der Lauf ist offen, auch wenn gerade nicht gemessen wird
   // (gesperrt, neu geladen, andere App); 'paused' heißt beendet und wartet auf Speichern. Zeit = Ende minus Beginn, Lücken wie in E.strecke.
   const spielt=r=>r?.spiel===true;
+  let nachlieferungBis=0;
   let zurueckAm=0,takt=0;  // seit wann nach einer Lücke wieder gemessen wird, letzter Takt des Zeitgebers (Sekunden)
   const grenze=r=>r?.grenze>0?r.grenze:4.8;
   const beginnS=r=>Date.parse(r.data.beginn)/1000;
@@ -83995,7 +83997,7 @@ const P696Tracker = (() => {
   function liveStillstand(){
     if(!spielt(run))return standZuLang();
     const t=run.data.punkte.at(-1)?.[0],age=Date.now()/1000-t;
-    return age>=0&&age<8&&standZuLang(t);
+    return t>nachlieferungBis&&age>=0&&age<8&&standZuLang(t);
   }
   function stillPruefen(){
     if(spielt(run)){
@@ -84304,6 +84306,9 @@ const P696Tracker = (() => {
     if(spielt(run)){
       const prior=E.genau(p)?points.findLast(E.genau):null;
       if(prior&&p[0]-prior[0]>90)zurueckAm=p[0];
+      // Nach langer Nachlieferung erst eine neue Messung nach Empfang abwarten.
+      // Beim manuellen Ende steht dagegen der vollständige Puffer zur Verfügung.
+      if(!closing&&Date.now()/1000-p[0]>90)nachlieferungBis=Date.now()/1000;
       const s=E.genau(p)?E.schritt(prior,p,grenze(run)):null;
       points.push(p);if(E.genau(p))moved(p);
       if(!closing&&liveStillstand()){void autoStop();return;}
@@ -84406,6 +84411,7 @@ const P696Tracker = (() => {
       if(gen!==generation)return;
       if(!allowed()){await pause('Teilnahme geändert.');return;}
       const native=useSystemGps?platform:community;
+      nachlieferungBis=0;
       function watchSignal(age=0){
         clearTimeout(fixTimeout);fixTimeout=setTimeout(()=>{
           if(gen!==generation||!active)return;

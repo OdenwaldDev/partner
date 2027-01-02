@@ -232,6 +232,7 @@ const P696Tracker = (() => {
   // Spielrunden (510, Lukas 23.12.2026): keine Pause mehr. phase 'recording' heißt, der Lauf ist offen, auch wenn gerade nicht gemessen wird
   // (gesperrt, neu geladen, andere App); 'paused' heißt beendet und wartet auf Speichern. Zeit = Ende minus Beginn, Lücken wie in E.strecke.
   const spielt=r=>r?.spiel===true;
+  let nachlieferungBis=0;
   let zurueckAm=0,takt=0;  // seit wann nach einer Lücke wieder gemessen wird, letzter Takt des Zeitgebers (Sekunden)
   const grenze=r=>r?.grenze>0?r.grenze:4.8;
   const beginnS=r=>Date.parse(r.data.beginn)/1000;
@@ -309,7 +310,7 @@ const P696Tracker = (() => {
   function liveStillstand(){
     if(!spielt(run))return standZuLang();
     const t=run.data.punkte.at(-1)?.[0],age=Date.now()/1000-t;
-    return age>=0&&age<8&&standZuLang(t);
+    return t>nachlieferungBis&&age>=0&&age<8&&standZuLang(t);
   }
   function stillPruefen(){
     if(spielt(run)){
@@ -618,6 +619,9 @@ const P696Tracker = (() => {
     if(spielt(run)){
       const prior=E.genau(p)?points.findLast(E.genau):null;
       if(prior&&p[0]-prior[0]>90)zurueckAm=p[0];
+      // Nach langer Nachlieferung erst eine neue Messung nach Empfang abwarten.
+      // Beim manuellen Ende steht dagegen der vollständige Puffer zur Verfügung.
+      if(!closing&&Date.now()/1000-p[0]>90)nachlieferungBis=Date.now()/1000;
       const s=E.genau(p)?E.schritt(prior,p,grenze(run)):null;
       points.push(p);if(E.genau(p))moved(p);
       if(!closing&&liveStillstand()){void autoStop();return;}
@@ -720,6 +724,7 @@ const P696Tracker = (() => {
       if(gen!==generation)return;
       if(!allowed()){await pause('Teilnahme geändert.');return;}
       const native=useSystemGps?platform:community;
+      nachlieferungBis=0;
       function watchSignal(age=0){
         clearTimeout(fixTimeout);fixTimeout=setTimeout(()=>{
           if(gen!==generation||!active)return;
