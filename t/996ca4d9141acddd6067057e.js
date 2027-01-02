@@ -335,7 +335,7 @@
   function spLauf(run,active,signal,startet){
     const ziel=imZiel(run),b=ziel&&T.bilanz()||null,m=b?b.m:run.preview||0,s=b?b.sec:T.dauer(run),schnitt=m>50&&s>0?s*1000/m:0,ab=einheitMeter();
     const drei='<div class="p696sp-laufdrei"><div><b id="p696zeit">'+clock(s)+'</b><span>Zeit</span></div><div><b id="p696schnitt">'+(schnitt?clock(schnitt):'--:--')+'</b><span>Ø min/km</span></div>'+
-      (ziel?'<div><b>'+(m>=ab&&run.data.punkte.length>=2?'1':'0')+'</b><span>Einheit</span></div>':'<div><b id="p696jetzt">'+(tempoAktuell(run,active)?clock(run.instant):'--:--')+'</b><span>min/km jetzt</span></div>')+'</div>';
+      (ziel?'<div><b>'+(m>=ab&&run.data.punkte.length>=2?'1':'0')+'</b><span>Einheit</span></div>':'<div><b id="p696jetzt">'+(tempoAktuell(run,active,signal)?clock(run.instant):'--:--')+'</b><span>min/km jetzt</span></div>')+'</div>';
     const zahl='<div class="p696sp-laufzahl"><strong id="p696dist">'+km(m)+'</strong><span>Kilometer</span></div>';
     const karte=ziel&&(m<100||run.data.punkte.length<2)?'':'<div id="p696route" class="p696-map-frame p696sp-laufkarte wartet'+(ziel?' ganz':'')+'"></div><div data-karte-fehlt hidden></div>';
     if(ziel){
@@ -401,13 +401,11 @@
     if(!(age>=0&&age<20))return 'Warte auf aktuelles GPS-Signal …';
     return signal||(fix[3]>0?'GPS ± '+Math.round(fix[3])+' m':'GPS aktiv');
   }
-  function tempoAktuell(run,active){
-    const fix=run?.data?.punkte?.at(-1), age=Date.now()/1000-fix?.[0];
-    return !!(active && age>=0 && age<20 && fix[3]>0 && fix[3]<=45 &&
-      Number.isFinite(run.instant) && run.instant>0);
+  function tempoAktuell(run,active,signal){
+    return gpsWarnung(run,active,signal)==='ok'&&Number.isFinite(run.instant)&&run.instant>0;
   }
-  function tempoZeigen(run,active,feld){
-    const tempo=tempoAktuell(run,active)?clock(run.instant)+' min/km aktuell':'Warte auf Tempo';
+  function tempoZeigen(run,active,feld,signal){
+    const tempo=tempoAktuell(run,active,signal)?clock(run.instant)+' min/km aktuell':'Warte auf Tempo';
     const text=clock(run.moving||0)+' in Bewegung · '+tempo+(run.preview>50&&run.moving>0?' · Ø '+clock(run.moving*1000/run.preview)+' min/km':'');
     if(feld.textContent!==text)feld.textContent=text;
   }
@@ -416,7 +414,7 @@
     const {run,active,signal}=T.state(),z=dlg?.open&&tab==='lauf'?dlg.querySelector('#p696zeit'):null;
     if(run&&!run.spiel&&active&&dlg?.open&&tab==='lauf'){
       const feld=dlg.querySelector('#p696live');
-      if(feld){tempoZeigen(run,active,feld);return;}
+      if(feld){tempoZeigen(run,active,feld,signal);return;}
     }
     if(!z||!run?.spiel||run.phase!=='recording'){clearInterval(sekTakt);sekTakt=0;return;}
     const empfang=gpsWarnung(run,active,signal);
@@ -428,7 +426,7 @@
     }
     const s=T.dauer(run),m=run.preview||0;z.textContent=clock(s);
     dlg.querySelector('#p696schnitt').textContent=m>50&&s?clock(s*1000/m):'--:--';
-    const j=dlg.querySelector('#p696jetzt'),alt=Date.now()/1000-(run.data.punkte.at(-1)?.[0]||0);if(j)j.textContent=empfang==='ok'&&tempoAktuell(run,active)?clock(run.instant):'--:--';
+    const j=dlg.querySelector('#p696jetzt'),alt=Date.now()/1000-(run.data.punkte.at(-1)?.[0]||0);if(j)j.textContent=empfang==='ok'&&tempoAktuell(run,active,signal)?clock(run.instant):'--:--';
     const liveDaten=dlg.querySelector('[data-laufdaten]');
     if(liveDaten){
       const gut=empfang==='ok'&&alt>=0&&alt<20,genau=run.data.punkte.at(-1)?.[3];
@@ -568,8 +566,8 @@
     if(run.spiel&&run.phase==='recording'){zeitZeigen();if(!sekTakt)sekTakt=setInterval(zeitZeigen,1000);}
     const feld=dlg.querySelector('#p696live');
     if(feld&&!run.spiel){
-      const active=T.state().active;
-      tempoZeigen(run,active,feld);
+      const {active,signal}=T.state();
+      tempoZeigen(run,active,feld,signal);
       if(active&&!sekTakt)sekTakt=setInterval(zeitZeigen,1000);
     }
     const host=dlg.querySelector('#p696route'),points=run.data.punkte;
