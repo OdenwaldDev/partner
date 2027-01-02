@@ -1243,7 +1243,7 @@ function fiUmfrage(d,kopf){
   let beiNetz=null;
   function netzAus(){
     if(beiNetz){
-      window.removeEventListener('online',beiNetz);
+      for(const event of ['online','pageshow','sv-app-active'])window.removeEventListener(event,beiNetz);
       document.removeEventListener('visibilitychange',beiNetz);
     }
     beiNetz=null;

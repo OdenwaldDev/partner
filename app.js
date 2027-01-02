@@ -2103,7 +2103,7 @@ function openSlotPicker(i,depth){
 }
 
 /* ===== App-Modus: installierbar, offline-fest, aktualisiert sich selbst ===== */
-const APP_BUILD='beta-0.99.1320', OUTBOX_KEY='svbcOutbox', APP_HIDE_KEY='svbcInstallHide';
+const APP_BUILD='beta-0.99.1321', OUTBOX_KEY='svbcOutbox', APP_HIDE_KEY='svbcInstallHide';
 let _appPrompt=null, _appNew=null, _obT=null;
 function appStandalone(){ try{ return !!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true; }catch(e){ return false; } }
 function appPlatform(){
@@ -21520,6 +21520,7 @@ async function avUpdateFenster(id){
    Sichtbarkeit je Punkt: r:'team' (ohne Gäste) · r:'scout' · r:'admin' · ohne r = alle
    ===================================================================== */
 const SV_PATCHES=[
+  {id:'0.99.1321',v:'0.99.1321',datum:'2027-01-02',titel:'Deine Kursantwort',kurz:'Fit-Inn',punkte:[{t:'War die Verbindung weg? Beim Zurückkehren prüft Fit-Inn deine offene Antwort, ohne sie erneut abzusenden.'}]},
   {id:'0.99.1320',v:'0.99.1320',datum:'2027-01-02',titel:'Laufen nach einer GPS-Lücke',kurz:'Run Club',punkte:[{t:'Nach einer langen GPS-Nachlieferung wartet der automatische Stopp auf eine neue Standortmessung.'}]},
   {id:'0.99.1319',v:'0.99.1319',datum:'2027-01-02',titel:'Tempo bei GPS-Ausfall',kurz:'Run Club',punkte:[{t:'Bei einer GPS-Warnung wird dein letztes Tempo nicht mehr als aktuell angezeigt. Dein Schnitt bleibt sichtbar.'}]},
   {id:'0.99.1318',v:'0.99.1318',datum:'2027-01-02',titel:'Alle Jahre auswählen',kurz:'Finanzen',punkte:[{t:'Mit „Alle Jahre“ behältst du die gewählten Postenarten. „Standardansicht“ setzt beide Filter zurück.'}]},
@@ -65468,7 +65469,7 @@ function fiUmfrage(d,kopf){
   let beiNetz=null;
   function netzAus(){
     if(beiNetz){
-      window.removeEventListener('online',beiNetz);
+      for(const event of ['online','pageshow','sv-app-active'])window.removeEventListener(event,beiNetz);
       document.removeEventListener('visibilitychange',beiNetz);
     }
     beiNetz=null;
@@ -65622,11 +65623,12 @@ function fiUmfrage(d,kopf){
           b.textContent='Antwort prüfen';
           b.onclick=()=>{if(b.isConnected&&pruefen===b)void senden(art,dabei,slot,fokus,true);};
           pruefen=b;
-          beiNetz=()=>{
+          beiNetz=event=>{
+            if(event.type==='sv-app-active'&&event.detail!==true)return;
             if(!document.hidden&&navigator.onLine!==false&&aktuell()&&!fiJugend()&&pruefen===b&&b.isConnected&&!speichert)
               void senden(art,dabei,slot,fokus,true);
           };
-          window.addEventListener('online',beiNetz);
+          for(const event of ['online','pageshow','sv-app-active'])window.addEventListener(event,beiNetz);
           document.addEventListener('visibilitychange',beiNetz);
           feedback.after(b);
         }

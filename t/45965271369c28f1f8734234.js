@@ -18,11 +18,12 @@
           b.textContent='Antwort prüfen';
           b.onclick=()=>{if(b.isConnected&&pruefen===b)void senden(art,dabei,slot,fokus,true);};
           pruefen=b;
-          beiNetz=()=>{
+          beiNetz=event=>{
+            if(event.type==='sv-app-active'&&event.detail!==true)return;
             if(!document.hidden&&navigator.onLine!==false&&aktuell()&&!fiJugend()&&pruefen===b&&b.isConnected&&!speichert)
               void senden(art,dabei,slot,fokus,true);
           };
-          window.addEventListener('online',beiNetz);
+          for(const event of ['online','pageshow','sv-app-active'])window.addEventListener(event,beiNetz);
           document.addEventListener('visibilitychange',beiNetz);
           feedback.after(b);
         }
