@@ -879,10 +879,14 @@ function hzVerlauf(uid,active,canStart=true){
    const control=add(plot,'input','');
    control.type='range';control.min='0';control.max='13';control.step='1';control.value='13';
    control.setAttribute('aria-label',label+' · Tag auswählen');
+   const axis=add(row,'div','');axis.className='hz-wochenachse';
+   axis.setAttribute('aria-hidden','true');
+   for(const start of [0,7])add(axis,'b',date(days[start])+' – '+date(days[start+6]));
    const reading=add(row,'output','');reading.className='hz-tagwert';
    reading.setAttribute('aria-hidden','true');
    function markDay(){
     const i=control.valueAsNumber;
+    axis.dataset.woche=i<7?'0':'1';
     const value=Number.isFinite(values[i])?format([values[i]]):'ohne Messwert';
     const weekday=new Date(days[i]+'T12:00:00Z').toLocaleDateString('de-DE',{weekday:'short',timeZone:'Europe/Berlin'});
     const text=weekday+' '+date(days[i])+' · '+value;
@@ -915,7 +919,7 @@ function hzVerlauf(uid,active,canStart=true){
    let startTag=days.length-1;
    while(startTag>0&&!reihen.some(r=>Number.isFinite(r.values[startTag])))startTag--;
    for(const r of reihen){r.control.value=String(startTag);r.markDay()}
-   body.append(box);
+   body.prepend(box);
   }
   // Nur bereits geladene Tage verwenden. Erst vergleichen, wenn das Kalenderfenster vollständig abgefragt ist.
   const row=box.querySelector('[data-messreihe="aktiv_kcal"]');

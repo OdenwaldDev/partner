@@ -577,6 +577,7 @@ async function avUpdateFenster(id){
    Sichtbarkeit je Punkt: r:'team' (ohne Gäste) · r:'scout' · r:'admin' · ohne r = alle
    ===================================================================== */
 const SV_PATCHES=[
+  {id:'0.99.1322',v:'0.99.1322',datum:'2027-01-02',titel:'Dein Wochenvergleich',kurz:'Health',punkte:[{t:'Unter „Mein Verlauf“ siehst du beide Wochen direkt mit Datum. Wähle einen Tag, um seinen Messwert zu sehen.'}]},
   {id:'0.99.1321',v:'0.99.1321',datum:'2027-01-02',titel:'Deine Kursantwort',kurz:'Fit-Inn',punkte:[{t:'War die Verbindung weg? Beim Zurückkehren prüft Fit-Inn deine offene Antwort, ohne sie erneut abzusenden.'}]},
   {id:'0.99.1320',v:'0.99.1320',datum:'2027-01-02',titel:'Laufen nach einer GPS-Lücke',kurz:'Run Club',punkte:[{t:'Nach einer langen GPS-Nachlieferung wartet der automatische Stopp auf eine neue Standortmessung.'}]},
   {id:'0.99.1319',v:'0.99.1319',datum:'2027-01-02',titel:'Tempo bei GPS-Ausfall',kurz:'Run Club',punkte:[{t:'Bei einer GPS-Warnung wird dein letztes Tempo nicht mehr als aktuell angezeigt. Dein Schnitt bleibt sichtbar.'}]},
